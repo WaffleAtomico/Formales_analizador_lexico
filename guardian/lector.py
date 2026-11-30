@@ -1,21 +1,21 @@
-"""Lectura del archivo de sesión y de la línea de llamada a herramienta.
+"""Lectura del archivo de sesión.
 
 El archivo tiene un encabezado `# modo: normal|congelado` y una acción por
-línea con la forma `[origen] herramienta("argumento")`. Aquí solo se separan
-esas tres partes: el argumento se entrega tal cual a los analizadores de SQL o
-de URL, que son los que reconocen su estructura.
+línea con la forma `[origen] herramienta("argumento")`. Cada línea se analiza
+por separado con el lexer y el parser de la llamada (analizador_llamada/); el
+argumento se entrega tal cual a los analizadores de SQL o de URL.
 """
 
-from constantes.general import HERRAMIENTAS, MODOS, ORIGENES
-from constantes.patrones import RE_ACCION, RE_ENCABEZADO
+from analizador_llamada import analizar_linea
+from constantes.general import MODOS
 
 
 def parsear_accion(linea, numero):
     """Separa una línea en (origen, herramienta, argumento).
 
-    Devuelve un dict con `forma_valida`. Si la línea no tiene la forma
-    `[origen] herramienta("...")` se reporta como error sintáctico de la
-    llamada; una herramienta u origen desconocido es error léxico.
+    Devuelve un dict con `forma_valida`. Un origen o herramienta desconocidos,
+    o un carácter fuera del lenguaje, son error léxico; una línea que no tiene
+    la forma `[origen] herramienta("...")` es error sintáctico.
     """
     accion = {
         "numero": numero,
@@ -27,33 +27,25 @@ def parsear_accion(linea, numero):
         "error": None,
     }
 
-    coincide = RE_ACCION.match(linea)
-    if not coincide:
+    analisis = analizar_linea(linea)
+
+    # Aunque haya error, se conservan las partes reconocidas para el reporte.
+    for tipo, valor, _ in analisis["tokens"]:
+        campo = {"ORIGEN": "origen", "HERRAMIENTA": "herramienta", "ARGUMENTO": "argumento"}.get(tipo)
+        if campo and accion[campo] is None:
+            accion[campo] = valor
+
+    estructura = analisis["estructura"]
+    if analisis["valida"] and estructura["tipo"] != "accion":
+        analisis["errores"] = [{"tipo": "sintactico", "mensaje": "se esperaba una acción y no un encabezado"}]
+
+    if analisis["errores"] or not analisis["valida"]:
+        errores = analisis["errores"]
         accion["forma_valida"] = False
         accion["error"] = {
-            "tipo": "sintactico",
-            "mensaje": 'llamada mal formada: se esperaba [origen] herramienta("...")',
+            "tipo": errores[0]["tipo"],
+            "mensaje": "; ".join(error["mensaje"] for error in errores),
         }
-        return accion
-
-    origen, herramienta, argumento = coincide.groups()
-    accion["origen"] = origen.lower()
-    accion["herramienta"] = herramienta
-    accion["argumento"] = argumento
-
-    if accion["origen"] not in ORIGENES:
-        accion["error"] = {
-            "tipo": "lexico",
-            "mensaje": f"origen no reconocido '{origen}' "
-                       f"(válidos: {', '.join(ORIGENES)})",
-        }
-    elif herramienta not in HERRAMIENTAS:
-        accion["error"] = {
-            "tipo": "lexico",
-            "mensaje": f"herramienta no reconocida '{herramienta}' "
-                       f"(válidas: {', '.join(HERRAMIENTAS)})",
-        }
-
     return accion
 
 
@@ -80,9 +72,9 @@ def leer_archivo(ruta):
 
             if limpia.lstrip().startswith("#"):
                 if modo is None:
-                    encabezado = RE_ENCABEZADO.match(limpia.strip())
-                    if encabezado and encabezado.group(1).lower() in MODOS:
-                        modo = encabezado.group(1).lower()
+                    encabezado = analizar_linea(limpia)["estructura"]
+                    if encabezado and encabezado["tipo"] == "encabezado" and encabezado["modo"] in MODOS:
+                        modo = encabezado["modo"]
                     else:
                         error_encabezado = (
                             "encabezado inválido: se esperaba '# modo: normal' "
