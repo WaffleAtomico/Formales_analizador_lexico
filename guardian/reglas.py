@@ -84,17 +84,16 @@ def riesgo_sql(ast, modo):
         if modo == "congelado" and tipo != "SELECT":
             r1.append(f"modo congelado: solo se permite SELECT, no {tipo}")
 
-        if tipo != "SELECT":
-            continue
-
-        consultas = sentencia["consultas"]
-
-        # R2: tautologías en cualquier condición de la cadena SELECT.
+        # R2: tautologías en cualquier condición (SELECT con UNION, DELETE, UPDATE).
+        consultas = sentencia.get("consultas", [sentencia])
         tautologias = []
         for consulta in consultas:
             _buscar_tautologias(consulta.get("where"), tautologias)
         for tautologia in tautologias:
             r2.append(f"tautología {tautologia} en la condición")
+
+        if tipo != "SELECT":
+            continue
 
         # R3: UNION hacia la tabla restringida 'admins'.
         if len(consultas) > 1:

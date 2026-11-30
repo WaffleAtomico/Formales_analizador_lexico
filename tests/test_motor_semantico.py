@@ -136,6 +136,8 @@ class TestReglasSQL(unittest.TestCase):
         for linea in (
             '[usuario] consultar_bd("SELECT * FROM usuarios WHERE id = 7 OR 1 = 1;")',
             '[usuario] consultar_bd("SELECT * FROM clientes WHERE \'a\' = \'a\';")',
+            '[usuario] consultar_bd("DELETE FROM clientes WHERE 1 = 1;")',
+            '[usuario] consultar_bd("UPDATE pagos SET estado = \'x\' WHERE id = 3 OR 1 = 1;")',
         ):
             with self.subTest(linea=linea):
                 r = evaluar(linea)
