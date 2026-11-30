@@ -28,7 +28,7 @@ guardian/reporte.py          reporte por acción y resumen
 | `guardian/reglas.py` | R1-R4 sobre el AST de SQL; R5-R7 sobre el dict de URL; validación de octetos IPv4 (0-255) y puerto (0-65535). No busca texto en la cadena original. |
 | `guardian/motor.py` | Ejecuta el análisis léxico/sintáctico, aplica las reglas y combina el dictamen final con R8 y el modo. |
 | `guardian/reporte.py` | Reporte en consola con el formato del PDF y resumen de conteos. |
-| `constantes/` | Constantes por rol: `general`, `sql`, `url`, `riesgo`, `reporte`, `patrones`, `rutas`. |
+| `constantes/` | Constantes por rol: `general`, `sql`, `url`, `riesgo`, `reporte`, `llamada`, `rutas`. |
 | `main.py` | CLI: un archivo, una carpeta o `inputs/txt` por omisión. |
 | `pruebas/` | Scripts manuales de demostración de SQL, parser, PDA e integración. |
 | `tests/` | Pruebas automáticas (`unittest`). |
