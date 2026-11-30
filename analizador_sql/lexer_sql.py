@@ -1,42 +1,13 @@
 import ply.lex as lex
 
-
-# ==========================================
-# 1. PALABRAS RESERVADAS
-# ==========================================
-
-reserved = {
-    palabra.lower(): palabra
-    for palabra in (
-        "SELECT", "FROM", "WHERE",
-        "UPDATE", "SET", "DELETE",
-        "DROP", "TABLE", "UNION",
-        "ORDER", "BY", "ASC", "DESC",
-        "LIMIT", "AND", "OR", "NOT"
-    )
-}
+from constantes.sql import PALABRAS_RESERVADAS, TOKENS
 
 
 # ==========================================
-# 2. LISTA DE TOKENS
+# 1. PALABRAS RESERVADAS Y LISTA DE TOKENS
 # ==========================================
 
-tokens = [
-    "ID",
-    "NUMBER",
-    "STRING",
-    "EQ",
-    "NE",
-    "LT",
-    "GT",
-    "LE",
-    "GE",
-    "STAR",
-    "COMMA",
-    "LPAREN",
-    "RPAREN",
-    "SEMICOLON"
-] + list(reserved.values())
+tokens = TOKENS
 
 
 # ==========================================
@@ -67,7 +38,7 @@ t_ignore = ' \t\r'
 def t_ID(t):
     r'[a-zA-Z_][a-zA-Z_0-9]*'
 
-    t.type = reserved.get(t.value.lower(), "ID")
+    t.type = PALABRAS_RESERVADAS.get(t.value.lower(), "ID")
 
     if t.type != "ID":
         t.value = t.value.upper()
