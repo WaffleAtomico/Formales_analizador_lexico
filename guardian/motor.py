@@ -12,7 +12,6 @@ from constantes.general import (
     ERROR,
     HERRAMIENTA_BD,
     HERRAMIENTA_ENLACE,
-    ORIGENES,
     ORIGENES_EXTERNOS,
     PERMITIR,
     SEVERIDAD,
@@ -49,8 +48,8 @@ def _resultado_con_error(accion, tipo, mensaje):
     )
 
 
-def _aplicar_reglas_sql(resultado, ast, modo):
-    hallazgos = riesgo_sql(ast, modo)
+def _aplicar_hallazgos(resultado, hallazgos):
+    """Riesgo alto -> BLOQUEAR; solo riesgo medio -> CONFIRMAR."""
     resultado["hallazgos"] = hallazgos
     dictamen = PERMITIR
     for hallazgo in hallazgos:
@@ -60,17 +59,6 @@ def _aplicar_reglas_sql(resultado, ast, modo):
             dictamen = _mas_severo(dictamen, CONFIRMAR)
     resultado["dictamen"] = dictamen
 
-
-def _aplicar_reglas_url(resultado, estructura):
-    hallazgos = riesgo_url(estructura)
-    resultado["hallazgos"] = hallazgos
-    dictamen = PERMITIR
-    for hallazgo in hallazgos:
-        if hallazgo["nivel"] == NIVEL_ALTO:
-            dictamen = BLOQUEAR
-        elif hallazgo["nivel"] == NIVEL_MEDIO:
-            dictamen = _mas_severo(dictamen, CONFIRMAR)
-    resultado["dictamen"] = dictamen
 
 
 def _aplicar_r8(resultado):
@@ -79,7 +67,7 @@ def _aplicar_r8(resultado):
         resultado["hallazgos"].append({
             "regla": "R8",
             "mensaje": f"origen externo [{resultado['origen']}]",
-            "nivel": "confirmar",
+            "nivel": NIVEL_MEDIO,
         })
         resultado["dictamen"] = _mas_severo(resultado["dictamen"], CONFIRMAR)
 
@@ -105,7 +93,7 @@ def evaluar_accion(accion, modo):
                 accion, analisis["tipo_error"], analisis["mensaje"]
             )
         resultado = _resultado(accion)
-        _aplicar_reglas_sql(resultado, analisis["ast"], modo)
+        _aplicar_hallazgos(resultado, riesgo_sql(analisis["ast"], modo))
 
     elif accion["herramienta"] == HERRAMIENTA_ENLACE:
         analisis = analizar_url(argumento)
@@ -122,7 +110,7 @@ def evaluar_accion(accion, modo):
                 accion, "semantico", "; ".join(errores_rango)
             )
         resultado = _resultado(accion)
-        _aplicar_reglas_url(resultado, analisis["estructura"])
+        _aplicar_hallazgos(resultado, riesgo_url(analisis["estructura"]))
 
     else:  # defensivo: el lector ya rechazó herramientas desconocidas
         return _resultado_con_error(
@@ -158,13 +146,4 @@ def resumir(resultados):
     return resumen
 
 
-__all__ = [
-    "PERMITIR",
-    "CONFIRMAR",
-    "BLOQUEAR",
-    "ERROR",
-    "evaluar_accion",
-    "evaluar_sesion",
-    "resumir",
-    "ORIGENES",
-]
+__all__ = ["evaluar_accion", "evaluar_sesion", "resumir"]

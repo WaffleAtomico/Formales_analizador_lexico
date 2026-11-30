@@ -6,6 +6,8 @@ por separado con el lexer y el parser de la llamada (analizador_llamada/); el
 argumento se entrega tal cual a los analizadores de SQL o de URL.
 """
 
+from pathlib import Path
+
 from analizador_llamada import analizar_linea
 from constantes.general import MODOS
 
@@ -89,7 +91,7 @@ def leer_archivo(ruta):
         error_encabezado = error_encabezado or "falta el encabezado de modo"
 
     return {
-        "archivo": ruta.rsplit("/", 1)[-1],
+        "archivo": Path(ruta).name,
         "modo": modo,
         "error_encabezado": error_encabezado,
         "acciones": acciones,

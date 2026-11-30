@@ -45,8 +45,6 @@ reporta el primer error sintáctico, que es el que explica la falla.
   "parametros": [("id", "8821")],
   "fragmento": None,
   "punycode": [],                    # etiquetas con prefijo xn--    -> R7
-  "codificaciones": [],              # secuencias %XX encontradas
-  "urls_anidadas": [],               # URL dentro de un parámetro: {"parametro", "resultado"}
 }
 ```
 

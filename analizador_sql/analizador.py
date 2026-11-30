@@ -1,3 +1,5 @@
+"""Punto de entrada del análisis de SQL: lexer, autómata de pila y parser."""
+
 from .lexer_sql import ErrorLexico
 from .pda_sql import ErrorSintacticoPDA
 from .parser_sql import analizar_sintaxis, ErrorSintactico
@@ -5,24 +7,24 @@ from .parser_sql import analizar_sintaxis, ErrorSintactico
 
 def analizar_sql(consulta):
     """
-    Realiza el analisis lexico y sintactico
+    Realiza el análisis léxico y sintáctico
     de una consulta SQL.
 
-    Retorna un diccionario con el resultado
-    del analisis y el AST correspondiente.
+    Devuelve un diccionario con el resultado
+    del análisis y el AST correspondiente.
     """
 
     try:
 
         # Ejecuta internamente el lexer,
-        # el automata de pila y el parser.
+        # el autómata de pila y el parser.
         ast = analizar_sintaxis(consulta)
 
         return {
             "valido": True,
             "tipo_error": None,
             "etapa": None,
-            "mensaje": "Analisis SQL correcto",
+            "mensaje": "análisis SQL correcto",
             "ast": ast
         }
 

@@ -275,17 +275,10 @@ def analizar_url(texto):
         estructura = _parser_actual.parse(texto, lexer=construir_lexer())
     except _ErrorSintactico:
         estructura = None
-    resultado["errores"] = list(_parser_actual.errores)  # antes de analizar URLs anidadas
+    resultado["errores"] = list(_parser_actual.errores)
 
     if estructura is not None:
         estructura["punycode"] = [v for (t, v, _) in toks if t == "PUNYCODE"]
-        estructura["codificaciones"] = [v for (t, v, _) in toks if t == "PCT"]
-        # Una URL dentro de un parámetro (?next=https://...) también se analiza.
-        estructura["urls_anidadas"] = [
-            {"parametro": clave, "resultado": analizar_url(valor)}
-            for clave, valor in estructura["parametros"]
-            if valor.lower().startswith(("http:", "https:"))
-        ]
 
     resultado["estructura"] = estructura
     resultado["valida"] = estructura is not None and not resultado["errores"]
@@ -317,10 +310,6 @@ def formatear_url(resultado):
         lineas.append(f"  fragmento   : {est['fragmento']}")
         if est["punycode"]:
             lineas.append(f"  punycode    : {est['punycode']}")
-        if est["codificaciones"]:
-            lineas.append(f"  %XX         : {est['codificaciones']}")
-        for a in est["urls_anidadas"]:
-            lineas.append(f"  URL anidada en '{a['parametro']}': {a['resultado']['texto']}")
     return "\n".join(lineas)
 
 
