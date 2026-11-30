@@ -17,11 +17,11 @@ sobre la que el análisis semántico aplica R5, R6, R7 y la validación de rango
 
 import sys
 
-import ply.yacc as yacc
+from ply import yacc
 
-from .url_lexer import tokens, tokenizar, construir_lexer  # noqa: F401  (yacc necesita 'tokens')
+from constantes.url import ESQUEMAS_PERMITIDOS, TOKENS as tokens  # noqa: F401  (yacc lee 'tokens')
 
-ESQUEMAS_PERMITIDOS = ("http", "https")
+from .url_lexer import construir_lexer, tokenizar
 
 
 class _ErrorSintactico(Exception):

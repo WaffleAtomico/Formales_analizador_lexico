@@ -1,15 +1,13 @@
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import json
 
 from analizador_sql.lexer_sql import ErrorLexico
-
+from analizador_sql.parser_sql import ErrorSintactico, analizar_sintaxis
 from analizador_sql.pda_sql import ErrorSintacticoPDA
-
-from analizador_sql.parser_sql import (
-    analizar_sintaxis,
-    ErrorSintactico
-)
-
 
 consultas = [
 

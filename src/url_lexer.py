@@ -13,31 +13,14 @@ import sys
 
 import ply.lex as lex
 
+from constantes.url import PALABRAS_RESERVADAS, TOKENS
+
 # ---------------------------------------------------------------------------
 # Palabras reservadas: los únicos esquemas permitidos.
 # Se reconocen dentro de t_WORD para que el token de "palabra" no las absorba.
 # Sin distinguir mayúsculas y minúsculas (HTTPS == https), como en el RFC.
 # ---------------------------------------------------------------------------
-reserved = {
-    "http": "HTTP",
-    "https": "HTTPS",
-}
-
-tokens = [
-    "IPV4",      # 187.23.4.11          (el rango 0-255 lo valida el semántico)
-    "PUNYCODE",  # xn--bcher-kva        (prefijo de dominio internacional)
-    "PCT",       # %2F                  (codificación porcentual %XX)
-    "NUMBER",    # 8081, 24             (solo dígitos)
-    "WORD",      # www, acceso-seguro   (letras, dígitos, '-', '_', '~')
-    "COLON",     # :
-    "SLASH",     # /
-    "AT",        # @
-    "DOT",       # .
-    "QUESTION",  # ?
-    "AMP",       # &
-    "EQUALS",    # =
-    "HASH",      # #
-] + list(reserved.values())
+tokens = TOKENS
 
 # Tokens de un solo carácter (expresiones regulares simples).
 t_COLON = r":"
@@ -68,8 +51,8 @@ def t_PCT(t):
 def t_WORD(t):
     r"[A-Za-z0-9_~\-]+"
     lower = t.value.lower()
-    if lower in reserved:
-        t.type = reserved[lower]
+    if lower in PALABRAS_RESERVADAS:
+        t.type = PALABRAS_RESERVADAS[lower]
     elif lower.startswith("xn--"):
         t.type = "PUNYCODE"
     elif t.value.isdigit():

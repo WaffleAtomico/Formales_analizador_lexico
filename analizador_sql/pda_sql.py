@@ -2,6 +2,15 @@
 # AUTOMATA DE PILA PARA SQL
 # ==========================================
 
+from constantes.sql import (
+    PDA_ESTADO_ACEPTACION,
+    PDA_ESTADO_ERROR,
+    PDA_ESTADO_INICIAL,
+    PDA_ESTADO_PROCESANDO,
+    PDA_SIMBOLO_FONDO,
+    PDA_SIMBOLO_PARENTESIS,
+)
+
 
 class ErrorSintacticoPDA(Exception):
     pass
@@ -10,16 +19,16 @@ class ErrorSintacticoPDA(Exception):
 def validar_parentesis(tokens, mostrar_traza=False):
 
     # Estados del automata
-    estado = "q0"
+    estado = PDA_ESTADO_INICIAL
 
     # Simbolo inicial de la pila
-    pila = ["Z0"]
+    pila = [PDA_SIMBOLO_FONDO]
 
     # Posiciones de los parentesis abiertos
     posiciones = []
 
     # Transicion al estado de procesamiento
-    estado = "q1"
+    estado = PDA_ESTADO_PROCESANDO
 
     if mostrar_traza:
         print(f"Estado: {estado} | Pila: {pila}")
@@ -33,7 +42,7 @@ def validar_parentesis(tokens, mostrar_traza=False):
 
         if token.type == "LPAREN":
 
-            pila.append("X")
+            pila.append(PDA_SIMBOLO_PARENTESIS)
             posiciones.append(token.lexpos + 1)
 
             if mostrar_traza:
@@ -51,9 +60,9 @@ def validar_parentesis(tokens, mostrar_traza=False):
         elif token.type == "RPAREN":
 
             # No existe un parentesis abierto
-            if pila[-1] == "Z0":
+            if pila[-1] == PDA_SIMBOLO_FONDO:
 
-                estado = "qe"
+                estado = PDA_ESTADO_ERROR
 
                 if mostrar_traza:
                     print(
@@ -90,9 +99,9 @@ def validar_parentesis(tokens, mostrar_traza=False):
     # ======================================
 
     # Existen parentesis que no se cerraron
-    if pila[-1] != "Z0":
+    if pila[-1] != PDA_SIMBOLO_FONDO:
 
-        estado = "qe"
+        estado = PDA_ESTADO_ERROR
 
         if mostrar_traza:
             print(f"Estado: {estado} | Pila: {pila}")
@@ -104,7 +113,7 @@ def validar_parentesis(tokens, mostrar_traza=False):
         )
 
     # Estado de aceptacion
-    estado = "qf"
+    estado = PDA_ESTADO_ACEPTACION
 
     if mostrar_traza:
         print(f"Estado: {estado} | Pila: {pila}")

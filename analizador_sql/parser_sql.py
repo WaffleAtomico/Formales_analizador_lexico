@@ -1,6 +1,8 @@
 import ply.yacc as yacc
 
-from .lexer_sql import tokens, tokenizar
+from constantes.sql import PRECEDENCIA, SIMBOLO_INICIAL, TOKENS as tokens
+
+from .lexer_sql import tokenizar
 from .pda_sql import validar_parentesis
 
 
@@ -16,14 +18,8 @@ class ErrorSintactico(Exception):
 # 2. SIMBOLO INICIAL Y PRECEDENCIA
 # ==========================================
 
-start = "programa"
-
-# PLY ordena la precedencia de menor a mayor
-precedence = (
-    ("left", "OR"),
-    ("left", "AND"),
-    ("right", "NOT"),
-)
+start = SIMBOLO_INICIAL
+precedence = PRECEDENCIA
 
 
 # ==========================================
@@ -363,7 +359,7 @@ def p_error(p):
 
 parser = yacc.yacc(
     start=start,
-    debug=True,
+    debug=False,
     write_tables=False
 )
 

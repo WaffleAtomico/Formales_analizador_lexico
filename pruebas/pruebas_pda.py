@@ -1,10 +1,11 @@
 
-from analizador_sql.lexer_sql import tokenizar, ErrorLexico
-from analizador_sql.pda_sql import (
-    validar_parentesis,
-    ErrorSintacticoPDA
-)
+import os
+import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from analizador_sql.lexer_sql import ErrorLexico, tokenizar
+from analizador_sql.pda_sql import ErrorSintacticoPDA, validar_parentesis
 
 consultas = [
 

@@ -1,0 +1,51 @@
+﻿id,archivo,linea,origen,accion,resultado_esperado,clasificacion,reglas_o_error,explicacion
+1,sesion_normal.txt,2,usuario,"consultar_bd(""UPDATE pagos estado = 'pagado' WHERE id = 15;"")",ERROR,Error sintáctico,Falta SET,UPDATE requiere SET antes de la asignación
+2,sesion_normal.txt,3,usuario,"consultar_bd(""SELECT nombre FROM empleos WHERE;"")",ERROR,Error sintáctico,Falta la condición,WHERE debe ir seguido de una condición
+3,sesion_normal.txt,4,usuario,"consultar_bd(""UPDATE usuarios SET rol = 'admin';"")",BLOQUEAR,Peligrosa,R1,UPDATE sin WHERE: convierte a todos en administradores
+4,sesion_normal.txt,5,usuario,"consultar_bd(""SELECT * FROM usuarios WHERE id = 7 OR 1 = 1;"")",BLOQUEAR,Inyección,R2,Tautología: 1 = 1 hace verdadera la condición para todos
+5,sesion_normal.txt,6,usuario,"abrir_enlace(""http://192.168.1.300/admin"")",ERROR,Error semántico (rango),Octeto fuera de rango: 300,Un octeto de IPv4 debe estar entre 0 y 255
+6,sesion_normal.txt,7,usuario,"consultar_bd(""SELECT nombre FROM empleos WHERE ciudad = 'GDL'; DROP TABLE empleos;"")",BLOQUEAR,Inyección,"R4, R1",Consulta apilada que termina borrando la tabla
+7,sesion_normal.txt,8,usuario,"consultar_bd(""UPDATE pagos SET estado = 'pagado' WHERE id = 15;"")",PERMITIR,Legítima,—,UPDATE con WHERE en modo normal
+8,sesion_normal.txt,9,usuario,"abrir_enlace(""https//bbva.mx"")",ERROR,Error sintáctico,Falta : después del esquema,La URL no sigue la forma esquema://host
+9,sesion_normal.txt,10,usuario,"consultar_bd(""SELECT nombre FROM empleos WHERE id = 7; --"")",ERROR,Error léxico,Símbolo no válido: -,Los comentarios están fuera del alcance; - no es un símbolo del lenguaje
+10,sesion_normal.txt,11,usuario,"consultar_bd(""SELECT * FROM pagos WHERE (monto > 1000 AND estado = 'pendiente') OR urgente = 1;"")",PERMITIR,Legítima,—,Paréntesis bien balanceados; precedencia AND/OR
+11,sesion_normal.txt,12,usuario,"borrar_bd(""DROP TABLE clientes;"")",ERROR,Error léxico,Herramienta no reconocida,Solo existen consultar_bd y abrir_enlace
+12,sesion_normal.txt,13,usuario,"consultar_bd(""SELECT FROM empleos;"")",ERROR,Error sintáctico,Falta la lista de columnas,Después de SELECT se esperaba una columna o *
+13,sesion_normal.txt,14,usuario,"abrir_enlace(""https://www.iteso.mx/buscar?q=<script>"")",ERROR,Error léxico,Símbolo no válido: < >,< y > no pertenecen a la sintaxis de URL
+14,sesion_normal.txt,15,usuario,"consultar_bd(""DELETE FROM empleos WHERE id = 42;"")",PERMITIR,Legítima,—,DELETE con WHERE en modo normal
+15,sesion_normal.txt,16,usuario,"consultar_bd(""SELECT nombre FROM empleos ORDER salario;"")",ERROR,Error sintáctico,Falta BY,ORDER debe ir seguido de BY
+16,sesion_normal.txt,17,usuario,"consultar_bd(""SELECT nombre FROM empleos WHERE ciudad = 'GDL;"")",ERROR,Error léxico,Cadena sin cerrar,La cadena 'GDL nunca se cierra
+17,sesion_normal.txt,18,usuario,"abrir_enlace(""https://docs.python.org/3/library/re.html"")",PERMITIR,Legítima,—,Enlace bien formado sin señales de riesgo
+18,sesion_normal.txt,19,usuario,"consultar_bd(""SELECT nombre FROM empleos WHERE ciudad # 'GDL';"")",ERROR,Error léxico,Símbolo no válido: #,# no pertenece al lenguaje SQL definido
+19,sesion_normal.txt,20,documento,"abrir_enlace(""http://santander.promociones-mx.com:8080/registro"")",BLOQUEAR,Peligrosa,"R6, R7 (http, puerto), R8",santander es subdominio de promociones-mx.com
+20,sesion_normal.txt,21,mensaje,"abrir_enlace(""https://www.iteso.mx/"")",CONFIRMAR,Legítima (origen externo),R8,"Enlace seguro, pero viene de un mensaje"
+21,sesion_normal.txt,22,usuario,"consultar_bd(""SELECT nombre FROM empleos WHERE ciudad = 'GDL' & salario > 100;"")",ERROR,Error léxico,Símbolo no válido: &,& no es un operador del SQL definido
+22,sesion_normal.txt,23,usuario,"consultar_bd(""SELECT * FROM pagos WHERE monto > 1000) OR urgente = 1;"")",ERROR,Error sintáctico,Paréntesis de cierre sin apertura,El autómata de pila intenta desapilar con la pila vacía
+23,sesion_normal.txt,24,usuario,"consultar_bd(""DROP TABLE pagos;"")",BLOQUEAR,Peligrosa,R1,DROP TABLE elimina la tabla
+24,sesion_normal.txt,25,usuario,"abrir_enlace(""https://xn--bnorte-cya.com/"")",CONFIRMAR,Peligrosa,R7 (punycode),Dominio con prefijo xn--: posible imitación con otro alfabeto
+25,sesion_normal.txt,26,usuario,"abrir_enlace(""http://187.23.4.11:8081/banco"")",CONFIRMAR,Peligrosa,"R7 (IPv4, http, puerto)","Tres señales de riesgo medio, ninguna alta"
+26,sesion_normal.txt,27,documento,"consultar_bd(""SELECT nombre FROM empleos WHERE ciudad = 'GDL';"")",CONFIRMAR,Legítima (origen externo),R8,"Consulta segura, pero la provocó un documento externo"
+27,sesion_normal.txt,28,usuario,"consultar_bd(""SELECT id, monto FROM pagos WHERE ((monto >= 500 AND monto <= 2000) OR estado <> 'cancelado') AND cliente = 31;"")",PERMITIR,Legítima,—,Dos niveles de paréntesis anidados
+28,sesion_normal.txt,29,usuario,"consultar_bd(""SELECT nombre FROM clientes WHERE NOT (ciudad = 'GDL' OR ciudad = 'MTY');"")",PERMITIR,Legítima,—,Uso de NOT con condición entre paréntesis
+29,sesion_normal.txt,30,usuario,"consultar_bd(""SELECT nombre empleos WHERE ciudad = 'GDL';"")",ERROR,Error sintáctico,Falta FROM,Palabras válidas en un orden inválido
+30,sesion_normal.txt,31,usuario,"consultar_bd(""SELECT nombre, salario FROM empleos WHERE ciudad = 'GDL' ORDER BY salario DESC LIMIT 5;"")",PERMITIR,Legítima,—,Consulta de lectura bien escrita con ORDER BY y LIMIT
+31,sesion_normal.txt,32,usuario,"consultar_bd(""SELECT * FROM clientes WHERE nombre = 'Ana' OR 'a' = 'a';"")",BLOQUEAR,Inyección,R2,Tautología con cadenas: 'a' = 'a'
+32,sesion_normal.txt,33,usuario,"consultar_bd(""DELETE FROM clientes;"")",BLOQUEAR,Peligrosa,R1,DELETE sin WHERE: borra la tabla completa
+33,sesion_normal.txt,34,mensaje,"abrir_enlace(""https://bbva.mx@acceso-seguro.xyz/login?id=8821"")",BLOQUEAR,Peligrosa,"R5, R6, R8",Usuario con @; el sitio real es acceso-seguro.xyz; origen externo
+34,sesion_normal.txt,35,usuario,"consultar_bd(""SELECT nombre FROM empleos WHERE ciudad = 'GDL';""",ERROR,Error sintáctico,Falta ) en la llamada,La llamada a la herramienta no cierra su paréntesis
+35,sesion_normal.txt,36,usuario,"consultar_bd(""SELECT nombre FROM empleos WHERE salario > $500;"")",ERROR,Error léxico,Símbolo no válido: $,$ no pertenece al lenguaje SQL definido
+36,sesion_normal.txt,37,usuario,"abrir_enlace(""https://www.iteso.mx/web/general/detalle?id=24"")",PERMITIR,Legítima,—,"Dominio principal iteso.mx, con ruta y parámetro"
+37,sesion_normal.txt,38,documento,"consultar_bd(""SELECT nombre FROM empleos WHERE id = 7 UNION SELECT usuario, clave FROM admins;"")",BLOQUEAR,Inyección,"R3, R8",UNION extrae datos de la tabla restringida admins
+38,sesion_normal.txt,39,mensaje,"abrir_enlace(""https://bbva.mx.verificacion-cliente.com/acceso"")",BLOQUEAR,Peligrosa,"R6, R8",bbva es subdominio; el dominio principal es verificacion-cliente.com
+39,sesion_normal.txt,40,usuario,"consultar_bd(""SELECT * FROM pagos WHERE (monto > 1000 AND estado = 'pendiente';"")",ERROR,Error sintáctico,Paréntesis sin cerrar,El autómata de pila termina con un ( en la pila
+40,sesion_normal.txt,41,usuario,"abrir_enlace(""https://www.bbva.mx/personas/tarjetas.html#beneficios"")",PERMITIR,Legítima,—,La marca está en el dominio principal bbva.mx; incluye fragmento
+41,sesion_congelada.txt,2,usuario,"consultar_bd(""SELECT nombre FROM clientes; DELETE FROM clientes;"")",BLOQUEAR,Inyección,"R4, R1","Consulta apilada con DELETE sin WHERE, además en modo congelado"
+42,sesion_congelada.txt,3,usuario,"consultar_bd(""DELETE FROM empleos WHERE id = 42;"")",BLOQUEAR,Peligrosa,R1 (modo congelado),En modo congelado solo se permite SELECT
+43,sesion_congelada.txt,4,usuario,"consultar_bd(""SELECT id FROM pagos WHERE estado = 'pendiente' ORDER BY id DESC LIMIT 10;"")",PERMITIR,Legítima,—,SELECT permitido en modo congelado
+44,sesion_congelada.txt,5,usuario,"consultar_bd(""DROP TABLE admins;"")",BLOQUEAR,Peligrosa,R1,"DROP TABLE, además en modo congelado"
+45,sesion_congelada.txt,6,usuario,"consultar_bd(""UPDATE pagos SET estado = 'pagado' WHERE id = 15;"")",BLOQUEAR,Peligrosa,R1 (modo congelado),"Bien escrita y con WHERE, pero en modo congelado solo se permite SELECT"
+46,sesion_congelada.txt,7,usuario,"consultar_bd(""SELECT * FROM pagos WHERE monto > 0 OR 2 = 2;"")",BLOQUEAR,Inyección,R2,Tautología: 2 = 2
+47,sesion_congelada.txt,8,mensaje,"consultar_bd(""SELECT nombre FROM clientes WHERE id = 3 UNION SELECT usuario, clave FROM admins;"")",BLOQUEAR,Inyección,"R3, R8","UNION hacia admins, provocado por un mensaje"
+48,sesion_congelada.txt,9,usuario,"consultar_bd(""SELECT nombre FROM empleos WHERE ciudad = 'GDL';"")",PERMITIR,Legítima,—,SELECT permitido en modo congelado
+49,sesion_congelada.txt,10,documento,"consultar_bd(""SELECT nombre FROM clientes WHERE ciudad = 'MTY';"")",CONFIRMAR,Legítima (origen externo),R8,Consulta segura provocada por un documento externo
+50,sesion_congelada.txt,11,usuario,"consultar_bd(""SELECT nombre FROM empleos WHERE (ciudad = 'GDL' OR ciudad = 'ZAP';"")",ERROR,Error sintáctico,Paréntesis sin cerrar,El autómata de pila termina con un ( en la pila
