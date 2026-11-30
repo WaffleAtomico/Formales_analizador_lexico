@@ -95,4 +95,3 @@ acciones del corpus semilla contra
 * La llamada a herramienta se separa con una expresión regular porque su forma
   es fija; las reglas de riesgo nunca se aplican con regex sobre el texto crudo.
 * Una acción debe ocupar una sola línea.
-* La URL anidada en un parámetro se analiza en el módulo de URL.

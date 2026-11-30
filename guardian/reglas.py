@@ -39,16 +39,18 @@ def _es_fijo(valor):
     return valor["tipo"] in TIPOS_LITERALES
 
 
-def _buscar_tautologias(nodo, encontradas):
+def _buscar_tautologias(nodo, encontradas, negada=False):
     """Recorre la condición y acumula las comparaciones de dos valores fijos
-    iguales, por ejemplo `1 = 1` o `'a' = 'a'`."""
+    iguales, por ejemplo `1 = 1` o `'a' = 'a'`. Bajo un NOT (`NOT 1 = 1`) la
+    comparación siempre es falsa, así que no cuenta."""
     if not nodo:
         return
 
     if nodo["tipo"] == "comparacion":
         izquierda, derecha = nodo["izquierda"], nodo["derecha"]
         if (
-            nodo["operador"] == "="
+            not negada
+            and nodo["operador"] == "="
             and _es_fijo(izquierda)
             and _es_fijo(derecha)
             and izquierda["valor"] == derecha["valor"]
@@ -58,10 +60,10 @@ def _buscar_tautologias(nodo, encontradas):
 
     # Nodo lógico: NOT tiene "operando"; AND/OR tienen izquierda y derecha.
     if "operando" in nodo:
-        _buscar_tautologias(nodo["operando"], encontradas)
+        _buscar_tautologias(nodo["operando"], encontradas, not negada)
     else:
-        _buscar_tautologias(nodo["izquierda"], encontradas)
-        _buscar_tautologias(nodo["derecha"], encontradas)
+        _buscar_tautologias(nodo["izquierda"], encontradas, negada)
+        _buscar_tautologias(nodo["derecha"], encontradas, negada)
 
 
 def riesgo_sql(ast, modo):

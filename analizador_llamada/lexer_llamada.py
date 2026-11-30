@@ -17,7 +17,6 @@ from constantes.llamada import TOKENS
 tokens = TOKENS
 
 t_LPAREN = r"\("
-t_RPAREN = r"\)"
 
 # Los espacios y tabuladores entre elementos se ignoran.
 t_ignore = " \t"
@@ -38,9 +37,17 @@ def t_ORIGEN(t):
     return t
 
 
+def t_RPAREN(t):
+    r"\)"
+    t.lexer.llamada_cerrada = True
+    return t
+
+
 def t_HERRAMIENTA(t):
     r"[A-Za-z_][A-Za-z0-9_]*"
-    if t.value not in HERRAMIENTAS:
+    # Una palabra después de cerrar la llamada no se compara con el catálogo:
+    # sobra en la línea, y eso lo reporta el parser como error sintáctico.
+    if t.value not in HERRAMIENTAS and not t.lexer.llamada_cerrada:
         _error(t.lexer, f"herramienta no reconocida '{t.value}' (válidas: {', '.join(HERRAMIENTAS)})", t.lexpos)
     return t
 
@@ -68,6 +75,7 @@ def construir_lexer():
     """Crea una instancia nueva del lexer con su lista de errores."""
     lexer = lex.lex(module=sys.modules[__name__], reflags=re.IGNORECASE | re.VERBOSE)
     lexer.errores = []
+    lexer.llamada_cerrada = False
     return lexer
 
 

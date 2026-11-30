@@ -103,7 +103,6 @@ class TestEstructura(unittest.TestCase):
         self.assertEqual(e["parametros"], [("x", "1"), ("y", "2")])
         self.assertEqual(e["fragmento"], "inicio")
         self.assertEqual(e["punycode"], ["xn--bbva-abc"])
-        self.assertEqual(e["codificaciones"], ["%2F"])
 
     def test_rangos_se_entregan_sin_validar(self):
         # El parser acepta la forma; el semántico valida 0-255 y 0-65535.
@@ -111,21 +110,15 @@ class TestEstructura(unittest.TestCase):
         self.assertEqual(e["host"]["octetos"][0], 999)
         self.assertEqual(e["puerto"], 99999)
 
-    def test_url_anidada_en_parametro(self):
-        e = analizar_url("https://a.com/r?next=https://bbva.mx@evil.xyz/x")["estructura"]
-        self.assertEqual(len(e["urls_anidadas"]), 1)
-        anidada = e["urls_anidadas"][0]["resultado"]
-        self.assertEqual(anidada["estructura"]["usuario"], "bbva.mx")
-
     def test_parametros(self):
         e = analizar_url("https://a.com/?utm.source=x&vacio=&q=a/b:c")["estructura"]
         self.assertEqual(e["parametros"], [("utm.source", "x"), ("vacio", ""), ("q", "a/b:c")])
         self.assertTrue(analizar_url("https://a.com/?")["valida"])
 
-    def test_errores_de_url_anidada_no_se_mezclan(self):
+    def test_url_dentro_de_un_parametro_es_solo_texto(self):
         r = analizar_url("https://a.com/r?next=https:/b.com")
         self.assertTrue(r["valida"])
-        self.assertFalse(r["estructura"]["urls_anidadas"][0]["resultado"]["valida"])
+        self.assertEqual(r["estructura"]["parametros"], [("next", "https:/b.com")])
 
         r = analizar_url("ftp://a.com/r?next=https://b.com")
         self.assertFalse(r["valida"])

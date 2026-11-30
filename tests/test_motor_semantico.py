@@ -211,6 +211,12 @@ class TestReglasURL(unittest.TestCase):
         self.assertEqual(r["dictamen"], CONFIRMAR)
         self.assertIn("R8", reglas(r))
 
+    def test_r2_no_cuenta_una_comparacion_negada(self):
+        r = evaluar('[usuario] consultar_bd("SELECT a FROM t WHERE NOT 1 = 1;")')
+        self.assertNotIn("R2", reglas(r))
+        r = evaluar('[usuario] consultar_bd("SELECT a FROM t WHERE NOT NOT 1 = 1;")')
+        self.assertIn("R2", reglas(r))
+
     def test_combinacion_toma_el_mas_severo(self):
         r = evaluar(
             '[documento] consultar_bd("SELECT * FROM usuarios WHERE id = 1 OR 1 = 1;")'
@@ -257,6 +263,11 @@ class TestLector(unittest.TestCase):
         r = evaluar('[usuario] consultar_bd("SELECT * FROM empleos;"')
         self.assertEqual(r["dictamen"], ERROR)
         self.assertEqual(r["categoria"], "error_sintactico")
+
+    def test_texto_despues_de_la_llamada_es_error_sintactico(self):
+        r = evaluar('[usuario] abrir_enlace("https://iteso.mx") extra')
+        self.assertEqual(r["categoria"], "error_sintactico")
+        self.assertIn("extra", r["errores"][0]["mensaje"])
 
     def test_origen_desconocido(self):
         r = evaluar('[robot] abrir_enlace("https://www.iteso.mx/")')

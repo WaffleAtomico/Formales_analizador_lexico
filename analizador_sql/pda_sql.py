@@ -1,6 +1,4 @@
-# ==========================================
-# AUTOMATA DE PILA PARA SQL
-# ==========================================
+"""Autómata de pila que valida los paréntesis de una consulta SQL."""
 
 from constantes.sql import (
     PDA_ESTADO_ACEPTACION,
@@ -18,32 +16,30 @@ class ErrorSintacticoPDA(Exception):
 
 def validar_parentesis(tokens, mostrar_traza=False):
 
-    # Estados del automata
+    # Configuración inicial: q0 con Z0 en la pila.
     estado = PDA_ESTADO_INICIAL
-
-    # Simbolo inicial de la pila
     pila = [PDA_SIMBOLO_FONDO]
 
-    # Posiciones de los parentesis abiertos
+    # Posiciones de los paréntesis abiertos (para el mensaje de error).
     posiciones = []
-
-    # Transicion al estado de procesamiento
-    estado = PDA_ESTADO_PROCESANDO
 
     if mostrar_traza:
         print(f"Estado: {estado} | Pila: {pila}")
+
+    # Transición de q0 a q1 sin consumir entrada.
+    estado = PDA_ESTADO_PROCESANDO
 
     # Recorrer los tokens generados por el lexer
     for token in tokens:
 
         # ----------------------------------
-        # PARENTESIS DE APERTURA: PUSH
+        # PARÉNTESIS DE APERTURA: PUSH
         # ----------------------------------
 
         if token.type == "LPAREN":
 
             pila.append(PDA_SIMBOLO_PARENTESIS)
-            posiciones.append(token.lexpos + 1)
+            posiciones.append(token.lexpos)
 
             if mostrar_traza:
                 print(
@@ -54,12 +50,12 @@ def validar_parentesis(tokens, mostrar_traza=False):
                 )
 
         # ----------------------------------
-        # PARENTESIS DE CIERRE: POP
+        # PARÉNTESIS DE CIERRE: POP
         # ----------------------------------
 
         elif token.type == "RPAREN":
 
-            # No existe un parentesis abierto
+            # No hay un paréntesis abierto que cerrar
             if pila[-1] == PDA_SIMBOLO_FONDO:
 
                 estado = PDA_ESTADO_ERROR
@@ -72,8 +68,8 @@ def validar_parentesis(tokens, mostrar_traza=False):
                     )
 
                 raise ErrorSintacticoPDA(
-                    f"Parentesis de cierre inesperado "
-                    f"en la posicion {token.lexpos + 1}"
+                    f"paréntesis de cierre inesperado "
+                    f"en la posición {token.lexpos}"
                 )
 
             pila.pop()
@@ -87,18 +83,13 @@ def validar_parentesis(tokens, mostrar_traza=False):
                     f"Pila: {pila}"
                 )
 
-        # ----------------------------------
-        # OTROS TOKENS: NO MODIFICAR PILA
-        # ----------------------------------
-
-        else:
-            continue
+        # Los demás tokens no modifican la pila.
 
     # ======================================
-    # VALIDACION FINAL
+    # VALIDACIÓN FINAL
     # ======================================
 
-    # Existen parentesis que no se cerraron
+    # Quedaron paréntesis sin cerrar
     if pila[-1] != PDA_SIMBOLO_FONDO:
 
         estado = PDA_ESTADO_ERROR
@@ -107,12 +98,12 @@ def validar_parentesis(tokens, mostrar_traza=False):
             print(f"Estado: {estado} | Pila: {pila}")
 
         raise ErrorSintacticoPDA(
-            f"Parentesis de apertura sin cerrar "
-            f"en la posicion {posiciones[-1]}. "
-            f"Total pendientes: {len(posiciones)}"
+            f"paréntesis de apertura sin cerrar "
+            f"en la posición {posiciones[-1]} "
+            f"({len(posiciones)} pendiente(s))"
         )
 
-    # Estado de aceptacion
+    # Estado de aceptación
     estado = PDA_ESTADO_ACEPTACION
 
     if mostrar_traza:

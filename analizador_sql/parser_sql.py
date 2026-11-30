@@ -1,3 +1,5 @@
+"""Analizador sintáctico del Lenguaje 2: consultas SQL, con PLY (yacc)."""
+
 import ply.yacc as yacc
 
 from constantes.sql import PRECEDENCIA, SIMBOLO_INICIAL, TOKENS as tokens
@@ -7,7 +9,7 @@ from .pda_sql import validar_parentesis
 
 
 # ==========================================
-# 1. ERRORES SINTACTICOS
+# 1. ERRORES SINTÁCTICOS
 # ==========================================
 
 class ErrorSintactico(Exception):
@@ -15,7 +17,7 @@ class ErrorSintactico(Exception):
 
 
 # ==========================================
-# 2. SIMBOLO INICIAL Y PRECEDENCIA
+# 2. SÍMBOLO INICIAL Y PRECEDENCIA
 # ==========================================
 
 start = SIMBOLO_INICIAL
@@ -23,7 +25,7 @@ precedence = PRECEDENCIA
 
 
 # ==========================================
-# 3. PROGRAMA Y MULTIPLES SENTENCIAS
+# 3. PROGRAMA Y MÚLTIPLES SENTENCIAS
 # ==========================================
 
 def p_programa(p):
@@ -111,7 +113,7 @@ def p_lista_columnas(p):
 
 
 # ==========================================
-# 5. CLAUSULA WHERE
+# 5. CLÁUSULA WHERE
 # ==========================================
 
 def p_where_opcional(p):
@@ -125,7 +127,7 @@ def p_where_opcional(p):
 
 
 # ==========================================
-# 6. CONDICIONES LOGICAS
+# 6. CONDICIONES LÓGICAS
 # ==========================================
 
 def p_condicion_binaria(p):
@@ -256,7 +258,7 @@ def p_limit_opcional(p):
 
         if not isinstance(p[2], int):
             raise ErrorSintactico(
-                "LIMIT debe contener un numero entero"
+                "LIMIT debe contener un número entero"
             )
 
         p[0] = p[2]
@@ -327,7 +329,7 @@ def p_consulta_drop(p):
 
 
 # ==========================================
-# 13. PRODUCCION VACIA
+# 13. PRODUCCIÓN VACÍA
 # ==========================================
 
 def p_vacio(p):
@@ -343,18 +345,18 @@ def p_error(p):
 
     if p is None:
         raise ErrorSintactico(
-            "Fin inesperado de la consulta SQL"
+            "la consulta SQL termina antes de tiempo"
         )
 
     raise ErrorSintactico(
-        f"Token inesperado {p.type} "
+        f"símbolo inesperado {p.type} "
         f"({p.value!r}) "
-        f"en la posicion {p.lexpos + 1}"
+        f"en la posición {p.lexpos}"
     )
 
 
 # ==========================================
-# 15. CONSTRUCCION DEL PARSER
+# 15. CONSTRUCCIÓN DEL PARSER
 # ==========================================
 
 parser = yacc.yacc(
@@ -378,18 +380,18 @@ class FlujoTokens:
 
 
 # ==========================================
-# 17. FUNCION PRINCIPAL DEL PARSER
+# 17. FUNCIÓN PRINCIPAL DEL PARSER
 # ==========================================
 
 def analizar_sintaxis(consulta):
 
-    # Primero: analisis lexico
+    # Primero: análisis léxico
     lista_tokens = tokenizar(consulta)
 
-    # Segundo: automata de pila
+    # Segundo: autómata de pila
     validar_parentesis(lista_tokens)
 
-    # Tercero: analisis sintactico
+    # Tercero: análisis sintáctico
     flujo = FlujoTokens(lista_tokens)
 
     return parser.parse(lexer=flujo)

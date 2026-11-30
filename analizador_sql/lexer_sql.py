@@ -1,17 +1,19 @@
+"""Analizador léxico del Lenguaje 2: consultas SQL."""
+
 import ply.lex as lex
 
 from constantes.sql import PALABRAS_RESERVADAS, TOKENS
 
 
 # ==========================================
-# 1. PALABRAS RESERVADAS Y LISTA DE TOKENS
+# 1. LISTA DE TOKENS (las palabras reservadas están en constantes/sql.py)
 # ==========================================
 
 tokens = TOKENS
 
 
 # ==========================================
-# 3. OPERADORES Y DELIMITADORES
+# 2. OPERADORES Y DELIMITADORES
 # ==========================================
 
 t_EQ = r'='
@@ -32,7 +34,7 @@ t_ignore = ' \t\r'
 
 
 # ==========================================
-# 4. IDENTIFICADORES Y PALABRAS RESERVADAS
+# 3. IDENTIFICADORES Y PALABRAS RESERVADAS
 # ==========================================
 
 def t_ID(t):
@@ -47,7 +49,7 @@ def t_ID(t):
 
 
 # ==========================================
-# 5. NUMEROS
+# 4. NÚMEROS
 # ==========================================
 
 def t_NUMBER(t):
@@ -62,7 +64,7 @@ def t_NUMBER(t):
 
 
 # ==========================================
-# 6. CADENAS DE TEXTO
+# 5. CADENAS DE TEXTO
 # ==========================================
 
 def t_STRING(t):
@@ -75,7 +77,7 @@ def t_STRING(t):
 
 
 # ==========================================
-# 7. SALTOS DE LINEA
+# 6. SALTOS DE LÍNEA
 # ==========================================
 
 def t_newline(t):
@@ -85,7 +87,7 @@ def t_newline(t):
 
 
 # ==========================================
-# 8. MANEJO DE ERRORES LEXICOS
+# 7. MANEJO DE ERRORES LÉXICOS
 # ==========================================
 
 class ErrorLexico(Exception):
@@ -95,28 +97,28 @@ class ErrorLexico(Exception):
 def t_error(t):
 
     caracter = t.value[0]
-    posicion = t.lexpos + 1
+    posicion = t.lexpos
 
     if caracter == "'":
         raise ErrorLexico(
-            f"Cadena sin cerrar en la posicion {posicion}"
+            f"cadena sin cerrar en la posición {posicion}"
         )
 
     raise ErrorLexico(
-        f"Caracter invalido '{caracter}' "
-        f"en la posicion {posicion}"
+        f"carácter no válido '{caracter}' "
+        f"en la posición {posicion}"
     )
 
 
 # ==========================================
-# 9. CONSTRUCCION DEL LEXER
+# 8. CONSTRUCCIÓN DEL LEXER
 # ==========================================
 
 lexer = lex.lex()
 
 
 # ==========================================
-# 10. FUNCION PARA ANALIZAR CONSULTAS
+# 9. FUNCIÓN PARA ANALIZAR CONSULTAS
 # ==========================================
 
 def tokenizar(consulta):
